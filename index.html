@@ -58,13 +58,21 @@ h2{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(
 .btn[aria-disabled=true]::after{display:none}
 .aviso{min-height:24px;margin-top:12px;text-align:center;color:var(--ouro);font-size:15px}
 .recados{max-width:1100px;margin:0 auto;padding:20px 18px 50px}
-.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
-.rec{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(233,196,106,.3);border-radius:20px;padding:14px;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.rec{all:unset;cursor:pointer;display:block;text-align:center;opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
 .rec.ver{opacity:1;transform:none}
-.rec h3{font-family:'Playfair Display',Georgia,serif;font-size:22px;margin:4px 6px 2px}
-.rec p{margin:0 6px 12px;color:var(--suave);font-size:15px}
-.rec .vid{position:relative;aspect-ratio:9/16;max-height:520px;width:100%;border-radius:14px;overflow:hidden;background:#14030a}
-.rec iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rec:focus-visible .cap{outline:3px solid var(--ouro);outline-offset:3px}
+.cap{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1.5px solid rgba(233,196,106,.45);box-shadow:0 12px 26px rgba(0,0,0,.4);transition:transform .25s}
+.rec:hover .cap{transform:scale(1.04)}
+.cap img{width:100%;height:100%;object-fit:cover;display:block}
+.cap i{position:absolute;inset:0;margin:auto;width:48px;height:48px;border-radius:50%;background:rgba(43,6,20,.6);border:1.5px solid var(--ouro);color:var(--ouro);font-style:normal;font-size:20px;display:grid;place-items:center;padding-left:3px}
+.rec b{display:block;margin-top:8px;font-family:'Playfair Display',Georgia,serif;font-size:18px;color:var(--ink)}
+.rec small{display:block;color:var(--suave);font-size:14px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(15,2,8,.88);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .box{position:relative;width:min(100%,calc(86vh * 9 / 16));aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:2px solid var(--ouro);background:#000}
+.modal iframe{width:100%;height:100%;border:0;display:block}
+.fechar{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ouro);background:var(--vinho2);color:var(--ink);font-size:22px;cursor:pointer;z-index:21}
 .promessa{max-width:620px;margin:0 auto;padding:10px 22px 40px;text-align:center;color:var(--suave)}
 .promessa p{margin:0 0 8px}
 .promessa .jura{font-family:Caveat,cursive;font-size:32px;color:var(--ouro);line-height:1.2}
@@ -108,12 +116,14 @@ footer p{font-family:Caveat,cursive;font-size:34px;line-height:1.2;margin:0;colo
 </section>
 
 <section class="recados" aria-label="Recados completos">
-  <h2>Os recados completos</h2>
-  <p class="sub">Cada mensagem inteirinha, do jeito que cada um gravou para você.</p>
+  <h2>Veja as mensagens completas</h2>
+  <p class="sub">Toque em cada pessoa para ver o recado inteirinho, do jeito que gravou para você.</p>
   <div class="lista" id="lista"></div>
 </section>
 
 <section class="promessa"><p>Sabemos que muitas outras pessoas da nossa família e dos seus amigos queriam estar nesta mensagem, mas não dava para reunir todo mundo numa edição só.</p><p class="jura">Mas prometemos: um dia vai todo mundo!</p></section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Recado completo"><button class="fechar" id="fechar" type="button" aria-label="Fechar">✕</button><div class="box" id="box"></div></div>
 
 <footer>
   <p>Com todo o nosso amor,<br>sua família e seus amigos</p>
@@ -162,9 +172,20 @@ footer p{font-family:Caveat,cursive;font-size:34px;line-height:1.2;margin:0;colo
     ['Ana Maria', 'Amiga', 'LCIlgDmCj4c']
   ];
   const lista = document.getElementById('lista');
-  lista.innerHTML = recados.map(r =>
-    '<article class="rec"><h3>' + r[0] + '</h3><p>' + r[1] + '</p><div class="vid"><iframe src="https://www.youtube.com/embed/' + r[2] + '?rel=0&playsinline=1" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Recado de ' + r[0] + '"></iframe></div></article>'
+  lista.innerHTML = recados.map((r,i) =>
+    '<button class="rec" type="button" data-i="' + i + '"><div class="cap"><img src="https://i.ytimg.com/vi/' + r[2] + '/hqdefault.jpg" alt="" loading="lazy"><i>▶</i></div><b>' + r[0] + '</b><small>' + r[1] + '</small></button>'
   ).join('');
+  const modal = document.getElementById('modal'), box = document.getElementById('box');
+  const fecha = () => { modal.classList.remove('on'); box.innerHTML = ''; };
+  lista.addEventListener('click', e => {
+    const b = e.target.closest('.rec'); if (!b) return;
+    const r = recados[+b.dataset.i];
+    box.innerHTML = '<iframe src="https://www.youtube.com/embed/' + r[2] + '?autoplay=1&rel=0&playsinline=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Recado de ' + r[0] + '"></iframe>';
+    modal.classList.add('on');
+  });
+  document.getElementById('fechar').addEventListener('click', fecha);
+  modal.addEventListener('click', e => { if (e.target === modal) fecha(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
   lista.querySelectorAll('.rec').forEach(el => obs.observe(el));
   const idYT = u => { const m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; };
   const tela = document.getElementById('tela'), baixar = document.getElementById('baixar'), copiar = document.getElementById('copiar'), yt = document.getElementById('yt'), aviso = document.getElementById('aviso');
